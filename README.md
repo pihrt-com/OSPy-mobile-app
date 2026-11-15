@@ -32,10 +32,5 @@ The app uses native Android string resources and includes English, Czech, German
 
 ## Build
 
-Install Android Studio with Android SDK 37 and JDK 17. Open this directory, allow Gradle to synchronize and run or build the `app` configuration. GitHub Actions also builds a debug APK on every push and pull request using JDK 17 and the Gradle version pinned by the repository wrapper. The workflow retains the debug APK and complete HTML, text and SARIF Lint reports for diagnosis.
-
-The repository intentionally does not contain `local.properties`, SDK files, signing keys or built APK files. The checked-in `app/google-services.json` contains the public Firebase project and application identifiers required by the Android build; it is not a service-account credential and cannot authorize server-side FCM sending.
-
-Release signing normally reads `%USERPROFILE%/android-keys/ospy-mobile-signing.properties`. When the protected key directory is elsewhere, set `OSPY_MOBILE_SIGNING_PROPERTIES` to the absolute properties-file path for that build. If its historical `storeFile` path no longer exists after moving to another computer, the build looks for a keystore with the same filename next to the selected properties file; neither file belongs in this repository.
-
-The complete server-side contract is documented in the [OSPy Mobile API v1 reference](https://github.com/martinpihrt/OSPy/blob/master/api/docs/Mobile_API_v1.md) and exposed by every installation at `/api/v1/openapi.json`.
+Install Android Studio with Android SDK 37 and JDK 17.
+The complete server-side is documented in the [OSPy Mobile API v1 reference](https://github.com/martinpihrt/OSPy/blob/master/api/docs/Mobile_API_v1.md) and exposed by every installation at `/api/v1/openapi.json`.
