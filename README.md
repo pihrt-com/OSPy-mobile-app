@@ -10,6 +10,9 @@ Open Sprinkler Python [Git-Hub source](https://github.com/martinpihrt/OSPy)
 [![Android](https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white)](https://github.com/pihrt-com/OSPy-mobile-app#build)
 
 Android client for the OSPy `/api/v1`. App on [Google store](https://play.google.com/store/apps/details?id=com.pihrt.ospy.mobile)
+<a href="https://play.google.com/store/apps/details?id=com.pihrt.ospy.mobile">
+  <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="220">
+</a>
 
 Current source version: **0.3.37** (`versionCode 45`, release date `2026-10-31`).
 
