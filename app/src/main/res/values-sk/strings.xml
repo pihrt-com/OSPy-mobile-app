@@ -594,4 +594,10 @@
     <string name="program_pause_hours">Hours</string>
     <string name="program_pause_value">%1$d h · %2$d min · %3$d s</string>
     <string name="invalid_program_pause">Enter 0–8760 hours and 0–59 minutes and seconds. The maximum pause is one year.</string>
+    <string name="widget_air">Teplota a vlhkosť</string>
+    <string name="widget_tank">Hladina nádrže</string>
+    <string name="widget_system">Stav OSPy</string>
+    <string name="widget_mode">Režim zavlažovania</string>
+    <string name="widget_stale">Neaktuálne</string>
+    <string name="widget_no_active">Žiadna stanica nebeží</string>
 </resources>

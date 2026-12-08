@@ -588,4 +588,10 @@
     <string name="program_pause_hours">Hours</string>
     <string name="program_pause_value">%1$d h · %2$d min · %3$d s</string>
     <string name="invalid_program_pause">Enter 0–8760 hours and 0–59 minutes and seconds. The maximum pause is one year.</string>
+    <string name="widget_air">Temperatura y humedad</string>
+    <string name="widget_tank">Nivel del depósito</string>
+    <string name="widget_system">Estado de OSPy</string>
+    <string name="widget_mode">Modo de riego</string>
+    <string name="widget_stale">Desactualizado</string>
+    <string name="widget_no_active">No hay estaciones activas</string>
 </resources>

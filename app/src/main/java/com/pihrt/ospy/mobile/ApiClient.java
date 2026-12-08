@@ -286,23 +286,25 @@ final class ApiClient {
             // Refresh tokens rotate, so always re-read the newest persisted
             // token after obtaining the process-wide refresh lock.
             Installation latest = store.latest(installation.id);
-            if (latest != null && latest.refreshToken != null &&
-                    !latest.refreshToken.isEmpty()) {
-                installation.refreshToken = latest.refreshToken;
+            if (latest == null || !latest.baseUrl.equals(installation.baseUrl)) {
+                throw new ApiException(401, "installation_changed",
+                        "Installation changed", null);
             }
+            installation.refreshToken = latest.refreshToken;
+            String previousToken = installation.refreshToken;
             JSONObject body = new JSONObject()
-                    .put("refresh_token", installation.refreshToken);
+                    .put("refresh_token", previousToken);
             JSONObject envelope = executeRaw("POST", "/auth/refresh", body, "");
             JSONObject data = envelope.getJSONObject("data");
+            String newToken = data.getString("refresh_token");
+            store.updateRefreshToken(installation, previousToken, newToken);
+            installation.refreshToken = newToken;
             updateAccessSession(data);
-            installation.refreshToken = data.getString("refresh_token");
-            store.upsert(installation);
         }
     }
 
     private AccessSession accessSession() {
-        String key = installation.id == null || installation.id.isEmpty()
-                ? installation.baseUrl : installation.id;
+        String key = installation.id + "\n" + installation.baseUrl;
         AccessSession session = ACCESS_SESSIONS.get(key);
         if (session == null) {
             session = new AccessSession();

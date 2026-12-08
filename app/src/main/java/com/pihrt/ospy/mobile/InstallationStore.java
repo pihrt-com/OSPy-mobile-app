@@ -73,6 +73,23 @@ final class InstallationStore {
         }
     }
 
+    void updateRefreshToken(Installation request, String previousToken, String newToken)
+            throws Exception {
+        synchronized (STORE_LOCK) {
+            loadUnlocked();
+            for (int i = 0; i < installations.size(); i++) {
+                Installation latest = installations.get(i);
+                if (latest.id.equals(request.id) && latest.baseUrl.equals(request.baseUrl)
+                        && java.util.Objects.equals(latest.refreshToken, previousToken)) {
+                    latest.refreshToken = newToken;
+                    persistUnlocked();
+                    return;
+                }
+            }
+            throw new java.io.IOException("Installation changed during token refresh");
+        }
+    }
+
     void remove(String id) throws Exception {
         synchronized (STORE_LOCK) {
             loadUnlocked();

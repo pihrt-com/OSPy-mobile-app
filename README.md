@@ -14,7 +14,13 @@ Android client for the OSPy `/api/v1`. App on [Google store](https://play.google
   <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="220">
 </a>
 
-Current source version: **0.3.37** (`versionCode 45`, release date `2026-10-31`).
+Current source version: **0.3.38** (`versionCode 46`, release date `2026-12-08`).
+
+## Home-screen widgets
+
+Open the Android launcher’s Widgets picker and select OSPy. Add Stations, Temperature and humidity (Air Temp Humi), Tank level (Current Loop Tanks Monitor), OSPy status, or Irrigation mode. Select a saved installation for each widget and, where applicable, select a sensor or tank. If a widget needs local network access on Android 17, open its installation in OSPy first and grant the permission there.
+
+The refresh icon requests an immediate update. Android schedules background updates according to device conditions. The widget shows the server’s measurement time or the time it checked irrigation status, and marks retained readings as out of date after a failed refresh. Tap the widget to open its installation in OSPy. Widgets display monitoring data only and hide it when application authentication is enabled.
 
 ## Screenshots
 

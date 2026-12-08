@@ -588,4 +588,10 @@
     <string name="program_pause_hours">Hours</string>
     <string name="program_pause_value">%1$d h · %2$d min · %3$d s</string>
     <string name="invalid_program_pause">Enter 0–8760 hours and 0–59 minutes and seconds. The maximum pause is one year.</string>
+    <string name="widget_air">温度と湿度</string>
+    <string name="widget_tank">タンク水位</string>
+    <string name="widget_system">OSPy の状態</string>
+    <string name="widget_mode">散水モード</string>
+    <string name="widget_stale">古いデータ</string>
+    <string name="widget_no_active">稼働中のステーションはありません</string>
 </resources>

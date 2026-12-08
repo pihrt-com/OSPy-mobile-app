@@ -65,6 +65,54 @@
             </intent-filter>
         </receiver>
 
+        <receiver android:name=".OspyWidgets$Stations" android:exported="false"
+            android:label="@string/stations">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_stations" />
+        </receiver>
+        <receiver android:name=".OspyWidgets$Air" android:exported="false"
+            android:label="@string/widget_air">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_air" />
+        </receiver>
+        <receiver android:name=".OspyWidgets$Tank" android:exported="false"
+            android:label="@string/widget_tank">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_tank" />
+        </receiver>
+        <receiver android:name=".OspyWidgets$SystemStatus" android:exported="false"
+            android:label="@string/widget_system">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_system" />
+        </receiver>
+        <receiver android:name=".OspyWidgets$Mode" android:exported="false"
+            android:label="@string/widget_mode">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_mode" />
+        </receiver>
+        <service android:name=".WidgetRefreshJob" android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <activity android:name=".WidgetSetupActivity" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize"

@@ -594,4 +594,10 @@
     <string name="plugin_group_stopped">Stopped</string>
     <string name="plugin_group_no_data">No operating data</string>
     <string name="plugin_group_title">%1$s (%2$d)</string>
+    <string name="widget_air">Temperature and humidity</string>
+    <string name="widget_tank">Tank level</string>
+    <string name="widget_system">OSPy status</string>
+    <string name="widget_mode">Irrigation mode</string>
+    <string name="widget_stale">Out of date</string>
+    <string name="widget_no_active">No stations are running</string>
 </resources>

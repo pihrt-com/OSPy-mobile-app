@@ -432,6 +432,15 @@ public final class MainActivity extends ComponentActivity {
             showInstallations();
             return;
         }
+        String widgetInstallation = getIntent().getStringExtra(OspyWidgets.INSTALLATION);
+        if (widgetInstallation != null) {
+            for (Installation item : installations) {
+                if (widgetInstallation.equals(item.id)) {
+                    open(item);
+                    return;
+                }
+            }
+        }
         if (!appPreferences.openLastInstallation() || installations.isEmpty()) {
             if (installations.isEmpty() && tryRestoreCredentials()) return;
             showInstallations();
@@ -894,7 +903,11 @@ public final class MainActivity extends ComponentActivity {
         addPreferenceToggle(
                 securitySettings, getString(R.string.app_lock),
                 appPreferences.appLockEnabled(),
-                enabled -> appPreferences.setAppLockEnabled(enabled));
+                enabled -> {
+                    appPreferences.setAppLockEnabled(enabled);
+                    if (enabled) WidgetRefreshJob.hideProtectedWidgets(this);
+                    else OspyWidgets.schedule(this);
+                });
         if (appPreferences.appLockEnabled() && !deviceSecurityConfigured()) {
             TextView warning = text(
                     getString(R.string.no_device_security), 13, true);
@@ -1576,6 +1589,15 @@ public final class MainActivity extends ComponentActivity {
         resetNotificationBaseline();
         resetSystemOperationState();
         showDashboard();
+        if (installation.id.equals(getIntent().getStringExtra(OspyWidgets.INSTALLATION))) {
+            String widgetType = getIntent().getStringExtra(OspyWidgets.TYPE);
+            getIntent().removeExtra(OspyWidgets.INSTALLATION);
+            getIntent().removeExtra(OspyWidgets.TYPE);
+            if ("STATIONS".equals(widgetType)) load("/stations", "stations");
+            else if ("AIR".equals(widgetType) || "TANK".equals(widgetType)) {
+                load("/plugins", "plugins");
+            }
+        }
         if (liveUpdates != null) liveUpdates.stop();
         liveUpdates = new LiveUpdates(api, this::handleLiveEvent);
         liveUpdates.start();
@@ -6646,6 +6668,7 @@ public final class MainActivity extends ComponentActivity {
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                     try {
                         installationStore.remove(installation.id);
+                        OspyWidgets.schedule(this);
                         notifications.clearInstallation(installation.id);
                         PushRegistrationManager.clearLocalState(
                                 this, installation.id);
