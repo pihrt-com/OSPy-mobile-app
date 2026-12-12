@@ -600,4 +600,6 @@
     <string name="widget_mode">Irrigation mode</string>
     <string name="widget_stale">Out of date</string>
     <string name="widget_no_active">No stations are running</string>
+    <string name="communication_log">Communication log</string>
+    <string name="clear_communication_log">Clear the communication log?</string>
 </resources>

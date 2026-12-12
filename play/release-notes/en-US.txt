@@ -1,1 +1,1 @@
-Five Android home-screen widgets show running stations, Air Temp Humi readings, Current Loop Tanks Monitor levels, OSPy availability, and the irrigation mode. Each widget has its own installation selection and refresh button.
+Home-screen widgets can be resized, with content adapting to the available space. A local communication log in Settings and Installations records session renewal outcomes and can be copied or cleared.

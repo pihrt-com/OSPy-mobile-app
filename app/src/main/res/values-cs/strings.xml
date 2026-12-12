@@ -600,4 +600,6 @@
     <string name="widget_mode">Režim zavlažování</string>
     <string name="widget_stale">Neaktuální</string>
     <string name="widget_no_active">Žádná stanice neběží</string>
+    <string name="communication_log">Komunikační záznam</string>
+    <string name="clear_communication_log">Smazat komunikační záznam?</string>
 </resources>

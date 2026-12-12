@@ -49,13 +49,19 @@ final class ApiClient {
 
     private final Installation installation;
     private final InstallationStore store;
+    private final CommunicationLog.Source source;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
     private String pendingChallengeId = "";
 
     ApiClient(Installation installation, InstallationStore store) {
+        this(installation, store, CommunicationLog.Source.APP);
+    }
+
+    ApiClient(Installation installation, InstallationStore store, CommunicationLog.Source source) {
         this.installation = installation;
         this.store = store;
+        this.source = source;
     }
 
     void request(String method, String path, JSONObject body, Callback callback) {
@@ -285,22 +291,61 @@ final class ApiClient {
             // A JobService and the foreground Activity can both need a token.
             // Refresh tokens rotate, so always re-read the newest persisted
             // token after obtaining the process-wide refresh lock.
-            Installation latest = store.latest(installation.id);
-            if (latest == null || !latest.baseUrl.equals(installation.baseUrl)) {
-                throw new ApiException(401, "installation_changed",
-                        "Installation changed", null);
-            }
-            installation.refreshToken = latest.refreshToken;
-            String previousToken = installation.refreshToken;
-            JSONObject body = new JSONObject()
-                    .put("refresh_token", previousToken);
-            JSONObject envelope = executeRaw("POST", "/auth/refresh", body, "");
-            JSONObject data = envelope.getJSONObject("data");
-            String newToken = data.getString("refresh_token");
-            store.updateRefreshToken(installation, previousToken, newToken);
-            installation.refreshToken = newToken;
-            updateAccessSession(data);
+            renewSession(rejectedToken);
         }
+    }
+
+    private void renewSession(String rejectedToken) throws Exception {
+        var log = store.communicationLog;
+        var trace = new RefreshTrace();
+        log.add(source, rejectedToken.isEmpty() ? CommunicationLog.Event.REFRESH_STARTED
+                : CommunicationLog.Event.SESSION_REJECTED, 0, null, trace.id);
+
+        Installation latest;
+        try {
+            latest = store.latest(installation.id);
+        } catch (Exception error) {
+            log.add(source, CommunicationLog.Event.REFRESH_FAILED, 0,
+                    "read_" + error.getClass().getSimpleName(), trace.id);
+            throw error;
+        }
+        if (latest == null || !latest.baseUrl.equals(installation.baseUrl)) {
+            log.add(source, CommunicationLog.Event.INSTALLATION_CHANGED, 0, null, trace.id);
+            throw new ApiException(401, "installation_changed", "Installation changed", null);
+        }
+        String previousToken = latest.refreshToken;
+        JSONObject data;
+        String newToken;
+        try {
+            JSONObject body = new JSONObject().put("refresh_token", previousToken);
+            data = executeRaw("POST", "/auth/refresh", body, "", trace).getJSONObject("data");
+            newToken = data.getString("refresh_token");
+            log.add(source, CommunicationLog.Event.REFRESH_ACCEPTED, trace.status, null, trace.responseId);
+        } catch (ApiException error) {
+            String code = "invalid_refresh_token".equals(error.code) ? error.code : "api_error";
+            log.add(source, CommunicationLog.Event.REFRESH_REJECTED, error.status, code, trace.responseId);
+            throw error;
+        } catch (Exception error) {
+            log.add(source, CommunicationLog.Event.REFRESH_FAILED, trace.status,
+                    error.getClass().getSimpleName(), trace.responseId);
+            throw error;
+        }
+        try {
+            store.updateRefreshToken(installation, previousToken, newToken);
+        } catch (Exception error) {
+            log.add(source, CommunicationLog.Event.TOKEN_SAVE_FAILED, 0,
+                    error.getClass().getSimpleName(), trace.responseId);
+            throw error;
+        }
+        log.add(source, CommunicationLog.Event.TOKEN_SAVED, 0, null, trace.responseId);
+        installation.refreshToken = newToken;
+        updateAccessSession(data);
+    }
+
+    private static final class RefreshTrace {
+        final String id = java.util.UUID.randomUUID().toString();
+        String responseId = id;
+        int status;
     }
 
     private AccessSession accessSession() {
@@ -336,6 +381,11 @@ final class ApiClient {
 
     private JSONObject executeRaw(String method, String path, JSONObject body,
                                   String bearer) throws Exception {
+        return executeRaw(method, path, body, bearer, null);
+    }
+
+    private JSONObject executeRaw(String method, String path, JSONObject body,
+                                  String bearer, RefreshTrace trace) throws Exception {
         HttpURLConnection connection = (HttpURLConnection) new URL(
                 installation.baseUrl + "/api/v1" + path).openConnection();
         if (connection instanceof HttpsURLConnection &&
@@ -343,6 +393,7 @@ final class ApiClient {
             configureUnverifiedHttps((HttpsURLConnection) connection);
         }
         connection.setRequestMethod(method);
+        if (trace != null) connection.setRequestProperty("X-Request-ID", trace.id);
         connection.setConnectTimeout(10000);
         connection.setReadTimeout(20000);
         connection.setRequestProperty("Accept", "application/json");
@@ -357,6 +408,11 @@ final class ApiClient {
             }
         }
         int status = connection.getResponseCode();
+        if (trace != null) {
+            trace.status = status;
+            String header = connection.getHeaderField("X-Request-ID");
+            if (header != null && header.matches("req-[0-9a-f]{32}")) trace.responseId = header;
+        }
         InputStream source = status >= 400
                 ? connection.getErrorStream() : connection.getInputStream();
         String text = read(source);

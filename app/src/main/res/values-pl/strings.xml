@@ -600,4 +600,6 @@
     <string name="widget_mode">Tryb nawadniania</string>
     <string name="widget_stale">Nieaktualne</string>
     <string name="widget_no_active">Żadna sekcja nie pracuje</string>
+    <string name="communication_log">Dziennik komunikacji</string>
+    <string name="clear_communication_log">Wyczyścić dziennik komunikacji?</string>
 </resources>

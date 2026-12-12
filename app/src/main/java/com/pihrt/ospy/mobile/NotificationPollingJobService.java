@@ -57,7 +57,7 @@ public final class NotificationPollingJobService extends JobService {
         for (Installation installation : installations) {
             if (stopped || !notifications.isEnabled()) return;
             try {
-                ApiClient client = new ApiClient(installation, store);
+                ApiClient client = new ApiClient(installation, store, CommunicationLog.Source.NOTIFICATIONS);
                 JSONObject response = client.requestBlocking(
                         "GET", "/notifications?limit=200", null);
                 JSONArray items = response.optJSONArray("data");

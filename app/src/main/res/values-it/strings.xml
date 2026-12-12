@@ -594,4 +594,6 @@
     <string name="widget_mode">Modalità di irrigazione</string>
     <string name="widget_stale">Dati obsoleti</string>
     <string name="widget_no_active">Nessuna stazione attiva</string>
+    <string name="communication_log">Registro delle comunicazioni</string>
+    <string name="clear_communication_log">Cancellare il registro delle comunicazioni?</string>
 </resources>

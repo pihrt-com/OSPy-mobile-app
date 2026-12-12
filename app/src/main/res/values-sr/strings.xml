@@ -597,4 +597,6 @@
     <string name="widget_mode">Režim navodnjavanja</string>
     <string name="widget_stale">Zastareli podaci</string>
     <string name="widget_no_active">Nijedna stanica ne radi</string>
+    <string name="communication_log">Dnevnik komunikacije</string>
+    <string name="clear_communication_log">Obrisati dnevnik komunikacije?</string>
 </resources>

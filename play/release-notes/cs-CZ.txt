@@ -1,1 +1,1 @@
-Na plochu Androidu přibylo pět samostatných widgetů: běžící stanice, teplota a vlhkost z Air Temp Humi, hladina z Current Loop Tanks Monitoru, dostupnost OSPy a režim zavlažování. Každý widget má vlastní výběr instalace a tlačítko pro obnovení.
+Widgety na ploše lze zmenšit a zvětšit. Jejich obsah se přizpůsobí dostupnému prostoru. V nastavení a seznamu instalací přibyl komunikační záznam, který ukazuje průběh obnovy přihlášení a lze ho zkopírovat nebo smazat.

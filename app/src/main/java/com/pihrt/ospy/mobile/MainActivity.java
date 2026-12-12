@@ -849,6 +849,48 @@ public final class MainActivity extends ComponentActivity {
         Button add = button(getString(R.string.add_installation), NAVY);
         add.setOnClickListener(v -> showPairing());
         content.addView(add);
+        addCommunicationLogButton();
+    }
+
+    private void addCommunicationLogButton() {
+        Button log = button(getString(R.string.communication_log), NAVY);
+        log.setOnClickListener(v -> showCommunicationLog());
+        content.addView(log);
+    }
+
+    private void showCommunicationLog() {
+        CommunicationLog log = installationStore.communicationLog;
+        String history = log.read();
+        TextView details = text(history.isEmpty() ? getString(R.string.no_data) : history, 13, false);
+        details.setTextIsSelectable(true);
+        float density = getResources().getDisplayMetrics().density;
+        int padding = Math.round(20 * density);
+        details.setPadding(padding, 0, padding, padding);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(details);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.communication_log)
+                .setView(scroll)
+                .setNegativeButton(R.string.back, null)
+                .setPositiveButton(android.R.string.copy, (view, which) -> {
+                    android.content.ClipboardManager clipboard =
+                            getSystemService(android.content.ClipboardManager.class);
+                    if (clipboard != null) {
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText(
+                                getString(R.string.communication_log), history));
+                    }
+                })
+                .setNeutralButton(R.string.delete, (view, which) -> new AlertDialog.Builder(this)
+                        .setMessage(R.string.clear_communication_log)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .setPositiveButton(R.string.delete, (confirmation, action) -> {
+                            log.clear();
+                            showCommunicationLog();
+                        }).show())
+                .create();
+        dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(!history.isEmpty());
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(!history.isEmpty());
     }
 
     private void showInstallationSwitcher() {
@@ -1152,6 +1194,7 @@ public final class MainActivity extends ComponentActivity {
         installationsButton.setOnClickListener(v -> showInstallations());
         installationsCard.addView(installationsButton);
         content.addView(installationsCard);
+        addCommunicationLogButton();
 
         heading(getString(R.string.about_app));
         LinearLayout about = cardColumn();
@@ -1407,6 +1450,10 @@ public final class MainActivity extends ComponentActivity {
     }
 
     private void showPairing(Installation reconnectTarget) {
+        if (reconnectTarget != null) {
+            installationStore.communicationLog.add(CommunicationLog.Source.APP,
+                    CommunicationLog.Event.SIGN_IN_REQUESTED, 0, null, null);
+        }
         currentPath = "";
         currentRenderer = "";
         pairingApi = null;
@@ -1820,6 +1867,13 @@ public final class MainActivity extends ComponentActivity {
                 Button retry = button(getString(R.string.refresh), GREEN);
                 retry.setOnClickListener(v -> load(path, renderer));
                 content.addView(retry);
+                if (current != null && "invalid_refresh_token".equals(ApiClient.errorCode(error))) {
+                    Installation target = current;
+                    Button signIn = button(getString(R.string.reconnect), NAVY);
+                    signIn.setOnClickListener(v -> showPairing(target));
+                    content.addView(signIn);
+                    addCommunicationLogButton();
+                }
             }
         });
     }

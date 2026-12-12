@@ -600,4 +600,6 @@
     <string name="widget_mode">Режим полива</string>
     <string name="widget_stale">Данные устарели</string>
     <string name="widget_no_active">Нет работающих зон</string>
+    <string name="communication_log">Журнал связи</string>
+    <string name="clear_communication_log">Очистить журнал связи?</string>
 </resources>

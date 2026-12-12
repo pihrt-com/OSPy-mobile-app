@@ -594,4 +594,6 @@
     <string name="widget_mode">灌溉模式</string>
     <string name="widget_stale">数据已过时</string>
     <string name="widget_no_active">没有运行中的灌溉站</string>
+    <string name="communication_log">通信日志</string>
+    <string name="clear_communication_log">清除通信日志？</string>
 </resources>

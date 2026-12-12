@@ -594,4 +594,6 @@
     <string name="widget_mode">관수 모드</string>
     <string name="widget_stale">오래된 데이터</string>
     <string name="widget_no_active">작동 중인 스테이션이 없습니다</string>
+    <string name="communication_log">통신 로그</string>
+    <string name="clear_communication_log">통신 로그를 지울까요?</string>
 </resources>

@@ -14,13 +14,19 @@ Android client for the OSPy `/api/v1`. App on [Google store](https://play.google
   <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" width="220">
 </a>
 
-Current source version: **0.3.38** (`versionCode 46`, release date `2026-12-08`).
+Current source version: **0.3.39** (`versionCode 47`, version date `2026-12-12`).
 
 ## Home-screen widgets
 
 Open the Android launcher’s Widgets picker and select OSPy. Add Stations, Temperature and humidity (Air Temp Humi), Tank level (Current Loop Tanks Monitor), OSPy status, or Irrigation mode. Select a saved installation for each widget and, where applicable, select a sensor or tank. If a widget needs local network access on Android 17, open its installation in OSPy first and grant the permission there.
 
 The refresh icon requests an immediate update. Android schedules background updates according to device conditions. The widget shows the server’s measurement time or the time it checked irrigation status, and marks retained readings as out of date after a failed refresh. Tap the widget to open its installation in OSPy. Widgets display monitoring data only and hide it when application authentication is enabled.
+
+To resize a widget, touch and hold it on the home screen and drag the resize handles provided by your launcher. Compact widgets show the main values. Larger sizes add the installation or source name, more station rows and the tank level bar.
+
+## Communication log
+
+Open Communication log in App settings or Installations to diagnose sign-in and session renewal. The local log keeps the latest 200 events and can be copied or cleared. It records the request source, times, refresh outcome, HTTP status, safe diagnostic codes, request ID and whether the replacement token was saved. It excludes credentials, addresses and request or response bodies. Compare the time with the server’s Communication log to see why OSPy accepted or rejected the refresh.
 
 ## Screenshots
 

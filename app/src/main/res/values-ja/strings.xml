@@ -594,4 +594,6 @@
     <string name="widget_mode">散水モード</string>
     <string name="widget_stale">古いデータ</string>
     <string name="widget_no_active">稼働中のステーションはありません</string>
+    <string name="communication_log">通信ログ</string>
+    <string name="clear_communication_log">通信ログを消去しますか？</string>
 </resources>

@@ -105,7 +105,7 @@ public final class WidgetRefreshJob extends JobService {
 
     private Result request(InstallationStore store, Installation installation, String path) {
         try {
-            return new Result(new ApiClient(installation, store)
+            return new Result(new ApiClient(installation, store, CommunicationLog.Source.WIDGET)
                     .requestBlocking("GET", path, null).optJSONObject("data"), 0);
         } catch (ApiClient.ApiException error) {
             return new Result(null, error.status == 401 ? R.string.reconnect

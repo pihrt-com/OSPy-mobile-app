@@ -594,4 +594,6 @@
     <string name="widget_mode">Mode d’irrigation</string>
     <string name="widget_stale">Données anciennes</string>
     <string name="widget_no_active">Aucune station en cours</string>
+    <string name="communication_log">Journal de communication</string>
+    <string name="clear_communication_log">Effacer le journal de communication ?</string>
 </resources>

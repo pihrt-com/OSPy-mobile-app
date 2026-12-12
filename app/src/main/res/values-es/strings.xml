@@ -594,4 +594,6 @@
     <string name="widget_mode">Modo de riego</string>
     <string name="widget_stale">Desactualizado</string>
     <string name="widget_no_active">No hay estaciones activas</string>
+    <string name="communication_log">Registro de comunicación</string>
+    <string name="clear_communication_log">¿Borrar el registro de comunicación?</string>
 </resources>

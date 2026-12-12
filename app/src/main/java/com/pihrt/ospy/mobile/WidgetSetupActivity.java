@@ -116,7 +116,7 @@ public final class WidgetSetupActivity extends Activity {
             List<WidgetData.Reading> found = Collections.emptyList();
             int message = R.string.no_mobile_data;
             try {
-                var data = new ApiClient(installation, store)
+                var data = new ApiClient(installation, store, CommunicationLog.Source.WIDGET)
                         .requestBlocking("GET", kind.path(), null).getJSONObject("data");
                 found = WidgetData.readings(data, kind == OspyWidgets.Kind.TANK);
             } catch (ApiClient.ApiException error) {

@@ -594,4 +594,6 @@
     <string name="widget_mode">Vandingstilstand</string>
     <string name="widget_stale">Forældet</string>
     <string name="widget_no_active">Ingen stationer kører</string>
+    <string name="communication_log">Kommunikationslog</string>
+    <string name="clear_communication_log">Vil du rydde kommunikationsloggen?</string>
 </resources>

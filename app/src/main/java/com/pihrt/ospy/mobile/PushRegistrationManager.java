@@ -147,7 +147,7 @@ final class PushRegistrationManager {
             PushSyncStatusStore syncStatus, Installation installation,
             String fcmToken, String appCheckToken)
             throws Exception {
-        ApiClient client = new ApiClient(installation, store);
+        ApiClient client = new ApiClient(installation, store, CommunicationLog.Source.PUSH);
         syncStatus.progress(installation.id, PushSyncStatusStore.OSPY);
         JSONObject push = client.requestBlocking("GET", "/push", null)
                 .getJSONObject("data");

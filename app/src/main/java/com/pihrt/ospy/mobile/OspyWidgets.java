@@ -12,11 +12,15 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.Bundle;
+import android.util.SizeF;
 import android.view.View;
 import android.widget.RemoteViews;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 
 public abstract class OspyWidgets extends AppWidgetProvider {
     static final String INSTALLATION = "widgetInstallation";
@@ -55,6 +59,8 @@ public abstract class OspyWidgets extends AppWidgetProvider {
     public static final class Mode extends OspyWidgets {}
 
     record Binding(int id, Kind kind, String installation, String source) {}
+    private record Display(Binding binding, String subtitle, String body, String footer, int percent) {}
+    private static final Map<Integer, Display> displays = new HashMap<>();
 
     static Kind kind(Context context, int id) {
         var info = AppWidgetManager.getInstance(context).getAppWidgetInfo(id);
@@ -102,6 +108,20 @@ public abstract class OspyWidgets extends AppWidgetProvider {
         schedule(context);
     }
 
+    @Override public void onAppWidgetOptionsChanged(Context context, AppWidgetManager manager,
+                                                    int id, Bundle options) {
+        Display display = displays.get(id);
+        if (display != null) {
+            if (new AppPreferences(context).appLockEnabled()) {
+                WidgetRefreshJob.hideProtectedWidgets(context);
+            } else {
+                updateViews(context, display, options);
+            }
+        } else {
+            schedule(context);
+        }
+    }
+
     @Override public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         if (REFRESH.equals(intent.getAction())) schedule(context);
@@ -109,7 +129,10 @@ public abstract class OspyWidgets extends AppWidgetProvider {
 
     @Override public void onDeleted(Context context, int[] ids) {
         var editor = prefs(context).edit();
-        for (int id : ids) editor.remove("installation." + id).remove("source." + id);
+        for (int id : ids) {
+            displays.remove(id);
+            editor.remove("installation." + id).remove("source." + id);
+        }
         editor.apply();
         schedule(context);
     }
@@ -135,14 +158,58 @@ public abstract class OspyWidgets extends AppWidgetProvider {
 
     static void render(Context context, Binding binding, String subtitle, String body,
                        String footer, int percent) {
+        var display = new Display(binding, subtitle, body, footer, percent);
+        displays.put(binding.id(), display);
+        var manager = AppWidgetManager.getInstance(context);
+        updateViews(context, display, manager.getAppWidgetOptions(binding.id()));
+    }
+
+    private static void updateViews(Context context, Display display, Bundle options) {
+        RemoteViews views;
+        if (Build.VERSION.SDK_INT >= 31) {
+            views = new RemoteViews(Map.of(
+                    new SizeF(90, 68), views(context, display, 0),
+                    new SizeF(110, 108), views(context, display, 1),
+                    new SizeF(124, 148), views(context, display, 2)));
+        } else {
+            int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT);
+            if (context.getResources().getConfiguration().orientation ==
+                    android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
+                height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, height);
+            }
+            int width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+            if (context.getResources().getConfiguration().orientation ==
+                    android.content.res.Configuration.ORIENTATION_LANDSCAPE) {
+                width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, width);
+            }
+            int detail = height >= 148 && width >= 124 ? 2
+                    : height >= 108 && width >= 110 ? 1 : 0;
+            views = views(context, display, detail);
+        }
+        AppWidgetManager.getInstance(context).updateAppWidget(display.binding().id(), views);
+    }
+
+    private static RemoteViews views(Context context, Display display, int detail) {
+        boolean compact = detail == 0;
+        Binding binding = display.binding();
+        String subtitle = display.subtitle();
+        String body = display.body();
+        String footer = display.footer();
+        int percent = display.percent();
         var views = new RemoteViews(context.getPackageName(), R.layout.ospy_widget);
         views.setTextViewText(R.id.widget_title, context.getString(binding.kind().label));
         views.setTextViewText(R.id.widget_subtitle, subtitle);
-        views.setViewVisibility(R.id.widget_subtitle, subtitle.isEmpty() ? View.GONE : View.VISIBLE);
+        views.setViewVisibility(R.id.widget_subtitle, compact || subtitle.isEmpty() ? View.GONE : View.VISIBLE);
         views.setTextViewText(R.id.widget_body, body);
+        if (compact) views.setTextViewTextSize(R.id.widget_body, android.util.TypedValue.COMPLEX_UNIT_SP, 11);
+        views.setViewPadding(R.id.widget_root, dp(context, 7), dp(context, compact ? 2 : 7),
+                dp(context, 7), dp(context, compact ? 2 : 7));
+        views.setInt(R.id.widget_title, "setMaxLines", detail == 2 ? 2 : 1);
+        views.setInt(R.id.widget_body, "setMaxLines", 2 + detail);
+        views.setInt(R.id.widget_footer, "setMaxLines", detail == 2 ? 2 : 1);
         views.setTextViewText(R.id.widget_footer, footer);
         views.setViewVisibility(R.id.widget_footer, footer.isEmpty() ? View.GONE : View.VISIBLE);
-        views.setViewVisibility(R.id.widget_progress, percent < 0 ? View.GONE : View.VISIBLE);
+        views.setViewVisibility(R.id.widget_progress, detail < 2 || percent < 0 ? View.GONE : View.VISIBLE);
         if (percent >= 0) views.setProgressBar(R.id.widget_progress, 100, percent, false);
 
         var open = new Intent(context, MainActivity.class)
@@ -153,6 +220,10 @@ public abstract class OspyWidgets extends AppWidgetProvider {
         var refresh = new Intent(context, binding.kind().provider).setAction(REFRESH);
         views.setOnClickPendingIntent(R.id.widget_refresh, PendingIntent.getBroadcast(
                 context, binding.id(), refresh, PendingIntent.FLAG_IMMUTABLE));
-        AppWidgetManager.getInstance(context).updateAppWidget(binding.id(), views);
+        return views;
+    }
+
+    private static int dp(Context context, int value) {
+        return Math.round(context.getResources().getDisplayMetrics().density * value);
     }
 }

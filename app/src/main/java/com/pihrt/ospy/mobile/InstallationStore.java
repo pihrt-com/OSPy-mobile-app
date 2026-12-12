@@ -11,10 +11,12 @@ final class InstallationStore {
     private static final Object STORE_LOCK = new Object();
 
     private final KeystoreStore protectedStore;
+    final CommunicationLog communicationLog;
     private final List<Installation> installations = new ArrayList<>();
 
     InstallationStore(Context context) {
         protectedStore = new KeystoreStore(context);
+        communicationLog = new CommunicationLog(context);
     }
 
     List<Installation> load() throws Exception {

@@ -594,4 +594,6 @@
     <string name="widget_mode">Bewässerungsmodus</string>
     <string name="widget_stale">Nicht aktuell</string>
     <string name="widget_no_active">Keine Station läuft</string>
+    <string name="communication_log">Kommunikationsprotokoll</string>
+    <string name="clear_communication_log">Kommunikationsprotokoll löschen?</string>
 </resources>
