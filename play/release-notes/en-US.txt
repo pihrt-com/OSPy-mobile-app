@@ -1,1 +1,1 @@
-Home-screen widgets can be resized, with content adapting to the available space. A local communication log in Settings and Installations records session renewal outcomes and can be copied or cleared.
+Compact widgets show the installation and sensor name, a larger reading, and a refresh button at the bottom. The app retries a session refresh once after an interrupted response. Full protection against losing a session during a longer outage requires a forthcoming OSPy server update.

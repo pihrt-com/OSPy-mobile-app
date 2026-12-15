@@ -29,7 +29,7 @@ def releaseSigningAvailable = ["storeFile", "storePassword", "keyAlias", "keyPas
     signingProperties.getProperty(it)
 } && signingStoreFile != null && signingStoreFile.isFile()
 
-def releaseDate = "2026-12-12"
+def releaseDate = "2026-12-15"
 
 android {
     namespace "com.pihrt.ospy.mobile"
@@ -39,8 +39,8 @@ android {
         applicationId "com.pihrt.ospy.mobile"
         minSdk 26
         targetSdk 37
-        versionCode 47
-        versionName "0.3.39"
+        versionCode 48
+        versionName "0.3.40"
         buildConfigField "String", "VERSION_DATE", "\"${releaseDate}\""
     }
 

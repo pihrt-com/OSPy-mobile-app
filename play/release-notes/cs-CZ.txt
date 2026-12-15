@@ -1,1 +1,1 @@
-Widgety na ploše lze zmenšit a zvětšit. Jejich obsah se přizpůsobí dostupnému prostoru. V nastavení a seznamu instalací přibyl komunikační záznam, který ukazuje průběh obnovy přihlášení a lze ho zkopírovat nebo smazat.
+Malé widgety zobrazují název instalace a snímače, větší hodnotu a tlačítko obnovení dole. Při přerušení odpovědi při obnově přihlášení aplikace jednou automaticky zopakuje požadavek. Úplná ochrana před ztrátou relace při delším výpadku vyžaduje připravovanou aktualizaci serveru OSPy.

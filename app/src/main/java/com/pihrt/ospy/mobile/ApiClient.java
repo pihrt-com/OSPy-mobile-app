@@ -318,7 +318,8 @@ final class ApiClient {
         String newToken;
         try {
             JSONObject body = new JSONObject().put("refresh_token", previousToken);
-            data = executeRaw("POST", "/auth/refresh", body, "", trace).getJSONObject("data");
+            data = retryInterruptedRefresh(() -> executeRaw(
+                    "POST", "/auth/refresh", body, "", trace)).getJSONObject("data");
             newToken = data.getString("refresh_token");
             log.add(source, CommunicationLog.Event.REFRESH_ACCEPTED, trace.status, null, trace.responseId);
         } catch (ApiException error) {
@@ -340,6 +341,25 @@ final class ApiClient {
         log.add(source, CommunicationLog.Event.TOKEN_SAVED, 0, null, trace.responseId);
         installation.refreshToken = newToken;
         updateAccessSession(data);
+    }
+
+    interface RefreshRequest<T> {
+        T execute() throws Exception;
+    }
+
+    static <T> T retryInterruptedRefresh(RefreshRequest<T> request) throws Exception {
+        try {
+            return request.execute();
+        } catch (java.io.IOException error) {
+            if (Thread.currentThread().isInterrupted() ||
+                    error instanceof java.io.InterruptedIOException &&
+                    !(error instanceof java.net.SocketTimeoutException)) {
+                throw error;
+            }
+            // OSPy permits one recovery retry when the response was lost after
+            // rotation. The same request id and refresh token identify this retry.
+            return request.execute();
+        }
     }
 
     private static final class RefreshTrace {

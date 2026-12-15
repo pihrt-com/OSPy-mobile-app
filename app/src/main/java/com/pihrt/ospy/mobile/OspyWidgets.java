@@ -196,19 +196,22 @@ public abstract class OspyWidgets extends AppWidgetProvider {
         String body = display.body();
         String footer = display.footer();
         int percent = display.percent();
-        var views = new RemoteViews(context.getPackageName(), R.layout.ospy_widget);
-        views.setTextViewText(R.id.widget_title, context.getString(binding.kind().label));
+        var views = new RemoteViews(context.getPackageName(),
+                compact ? R.layout.ospy_widget_compact : R.layout.ospy_widget);
+        views.setTextViewText(R.id.widget_title, compact && !subtitle.isEmpty()
+                ? subtitle : context.getString(binding.kind().label));
         views.setTextViewText(R.id.widget_subtitle, subtitle);
         views.setViewVisibility(R.id.widget_subtitle, compact || subtitle.isEmpty() ? View.GONE : View.VISIBLE);
         views.setTextViewText(R.id.widget_body, body);
-        if (compact) views.setTextViewTextSize(R.id.widget_body, android.util.TypedValue.COMPLEX_UNIT_SP, 11);
+        if (compact && (binding.kind() == Kind.AIR || binding.kind() == Kind.TANK))
+            views.setTextViewTextSize(R.id.widget_body, android.util.TypedValue.COMPLEX_UNIT_SP, 19);
         views.setViewPadding(R.id.widget_root, dp(context, 7), dp(context, compact ? 2 : 7),
                 dp(context, 7), dp(context, compact ? 2 : 7));
         views.setInt(R.id.widget_title, "setMaxLines", detail == 2 ? 2 : 1);
         views.setInt(R.id.widget_body, "setMaxLines", 2 + detail);
         views.setInt(R.id.widget_footer, "setMaxLines", detail == 2 ? 2 : 1);
         views.setTextViewText(R.id.widget_footer, footer);
-        views.setViewVisibility(R.id.widget_footer, footer.isEmpty() ? View.GONE : View.VISIBLE);
+        views.setViewVisibility(R.id.widget_footer, compact || footer.isEmpty() ? View.GONE : View.VISIBLE);
         views.setViewVisibility(R.id.widget_progress, detail < 2 || percent < 0 ? View.GONE : View.VISIBLE);
         if (percent >= 0) views.setProgressBar(R.id.widget_progress, 100, percent, false);
 
